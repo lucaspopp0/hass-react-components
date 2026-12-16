@@ -62,12 +62,25 @@ jobs:
       COMPONENT: ${{ matrix.COMPONENT }}
     secrets: inherit
 
+  check-library:
+    needs:
+      - detect-changes
+    if: ${{ contains(needs.detect-changes.outputs.changed-component-types, '"library"') }}
+    uses: slingshot-pipelines/workflows/.github/workflows/check-library.yml@check-library/v0
+    strategy:
+      matrix:
+        COMPONENT: ${{ fromJSON(needs.detect-changes.outputs.changed-components-by-type).library }}
+    with:
+      COMPONENT: ${{ matrix.COMPONENT }}
+    secrets: inherit
+
   pr-ready:
     needs:
       - detect-changes
       - check-components
       - check-github-workflows
       - check-github-action
+      - check-library
     runs-on: ubuntu-latest
     if: ${{ always() }}
     steps:
